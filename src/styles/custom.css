@@ -1,0 +1,524 @@
+/* Virundhu House - Royal Feast Custom Design System */
+@import 'bootstrap/dist/css/bootstrap.min.css';
+
+:root {
+  --primary-gold: #c89d56;
+  --primary-gold-hover: #b88b42;
+  --primary-gold-light: #f5eccf;
+  --gold-gradient: linear-gradient(135deg, #dfb76c 0%, #c89d56 50%, #ad8038 100%);
+  
+  --dark-charcoal: #111215;
+  --charcoal-card: #181a20;
+  --charcoal-border: #282c37;
+  --charcoal-muted: #8e95a5;
+  
+  --warm-cream: #fbf8f2;
+  --cream-card: #ffffff;
+  --cream-border: #ebdcc9;
+  --cream-muted: #6e675f;
+  
+  --royal-red: #a42323;
+  --veg-green: #107c41;
+  --nonveg-red: #d32f2f;
+  
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-royal: 'Cinzel', serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.12);
+  --shadow-gold: 0 6px 20px rgba(200, 157, 86, 0.25);
+  
+  --transition-fast: all 0.2s ease-in-out;
+  --transition-normal: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--warm-cream);
+  color: #212529;
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6, .serif-font {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.brand-font {
+  font-family: var(--font-royal);
+  letter-spacing: 0.08em;
+}
+
+/* Background Variations */
+.bg-warm-cream {
+  background-color: var(--warm-cream) !important;
+}
+
+.bg-charcoal {
+  background-color: var(--dark-charcoal) !important;
+  color: #f8f9fa;
+}
+
+.bg-charcoal-card {
+  background-color: var(--charcoal-card) !important;
+  color: #f8f9fa;
+}
+
+.text-gold {
+  color: var(--primary-gold) !important;
+}
+
+.bg-gold {
+  background-color: var(--primary-gold) !important;
+  color: #111215 !important;
+}
+
+.border-gold {
+  border-color: var(--primary-gold) !important;
+}
+
+/* Buttons */
+.btn-royal {
+  background: var(--gold-gradient);
+  color: #111215;
+  font-weight: 600;
+  border: none;
+  padding: 10px 24px;
+  border-radius: 6px;
+  box-shadow: 0 4px 14px rgba(200, 157, 86, 0.2);
+  transition: var(--transition-normal);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-royal:hover, .btn-royal:focus {
+  background: linear-gradient(135deg, #e7c27a 0%, #d4af37 50%, #b88b42 100%);
+  color: #000;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(200, 157, 86, 0.35);
+}
+
+.btn-royal:active {
+  transform: translateY(0);
+}
+
+.btn-royal-outline {
+  background: transparent;
+  color: var(--primary-gold);
+  border: 1.5px solid var(--primary-gold);
+  font-weight: 600;
+  padding: 9px 22px;
+  border-radius: 6px;
+  transition: var(--transition-normal);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-royal-outline:hover, .btn-royal-outline:focus {
+  background: var(--primary-gold);
+  color: #111215;
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-gold);
+}
+
+.btn-charcoal {
+  background-color: var(--dark-charcoal);
+  color: #fff;
+  border: 1px solid #2d323e;
+  font-weight: 600;
+  padding: 10px 24px;
+  border-radius: 6px;
+  transition: var(--transition-normal);
+}
+
+.btn-charcoal:hover {
+  background-color: #21242d;
+  color: var(--primary-gold);
+  border-color: var(--primary-gold);
+}
+
+/* Sticky Navbar */
+.royal-navbar {
+  background-color: rgba(17, 18, 21, 0.96);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(200, 157, 86, 0.2);
+  transition: var(--transition-normal);
+  z-index: 1030;
+}
+
+.navbar-nav .nav-link {
+  color: #e2e4e9 !important;
+  font-weight: 500;
+  font-size: 0.95rem;
+  padding: 8px 14px !important;
+  transition: var(--transition-fast);
+  position: relative;
+}
+
+.navbar-nav .nav-link:hover,
+.navbar-nav .nav-link.active {
+  color: var(--primary-gold) !important;
+}
+
+.navbar-nav .nav-link.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 14px;
+  right: 14px;
+  height: 2px;
+  background-color: var(--primary-gold);
+  border-radius: 2px;
+}
+
+/* Nav Icon Buttons */
+.nav-icon-btn {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #f1f2f5;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: var(--transition-fast);
+}
+
+.nav-icon-btn:hover {
+  border-color: var(--primary-gold);
+  color: var(--primary-gold);
+  background-color: rgba(200, 157, 86, 0.1);
+}
+
+.badge-counter {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  background-color: var(--royal-red);
+  color: white;
+  font-size: 0.7rem;
+  font-weight: 700;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--dark-charcoal);
+}
+
+/* Food Cards */
+.food-card {
+  background: #ffffff;
+  border: 1px solid #efe4d6;
+  border-radius: 12px;
+  overflow: hidden;
+  transition: var(--transition-normal);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  position: relative;
+}
+
+.food-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-lg);
+  border-color: rgba(200, 157, 86, 0.4);
+}
+
+.food-card-img-wrapper {
+  position: relative;
+  height: 210px;
+  overflow: hidden;
+  background-color: #f3ece3;
+}
+
+.food-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.food-card:hover .food-card-img {
+  transform: scale(1.05);
+}
+
+.food-card-badges {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 2;
+}
+
+.food-wishlist-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: rgba(255, 255, 255, 0.9);
+  border: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #444;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  transition: var(--transition-fast);
+  z-index: 2;
+}
+
+.food-wishlist-btn:hover, .food-wishlist-btn.active {
+  background: #fff;
+  color: #dc3545;
+  transform: scale(1.1);
+}
+
+/* Veg / Non-Veg Indicator */
+.diet-indicator {
+  width: 18px;
+  height: 18px;
+  border-width: 1.5px;
+  border-style: solid;
+  border-radius: 3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.diet-indicator.veg {
+  border-color: var(--veg-green);
+}
+
+.diet-indicator.non-veg {
+  border-color: var(--nonveg-red);
+}
+
+.diet-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.diet-indicator.veg .diet-dot {
+  background-color: var(--veg-green);
+}
+
+.diet-indicator.non-veg .diet-dot {
+  background-color: var(--nonveg-red);
+}
+
+/* Badges */
+.badge-bestseller {
+  background: var(--gold-gradient);
+  color: #111;
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+.badge-discount {
+  background: #dc3545;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.72rem;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+/* Category Card */
+.category-card {
+  background: #fff;
+  border: 1px solid #eedecb;
+  border-radius: 12px;
+  padding: 16px;
+  text-align: center;
+  text-decoration: none;
+  color: #212529;
+  transition: var(--transition-normal);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+}
+
+.category-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--primary-gold);
+  box-shadow: var(--shadow-md);
+  color: #111;
+}
+
+.category-img-box {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  overflow: hidden;
+  margin-bottom: 12px;
+  border: 2px solid var(--primary-gold-light);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+}
+
+.category-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.category-card:hover .category-img {
+  transform: scale(1.12);
+}
+
+/* Order Tracking Stepper */
+.tracking-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  flex: 1;
+}
+
+.step-icon-circle {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #e9ecef;
+  color: #6c757d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  margin-bottom: 8px;
+  z-index: 2;
+  border: 3px solid #fff;
+  transition: var(--transition-fast);
+}
+
+.tracking-step.completed .step-icon-circle {
+  background: #198754;
+  color: #fff;
+}
+
+.tracking-step.current .step-icon-circle {
+  background: var(--primary-gold);
+  color: #111;
+  box-shadow: 0 0 0 4px rgba(200, 157, 86, 0.3);
+}
+
+.step-line {
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  width: 100%;
+  height: 3px;
+  background: #e9ecef;
+  z-index: 1;
+}
+
+.step-line.completed {
+  background: #198754;
+}
+
+/* Admin Dashboard Styles */
+.admin-sidebar {
+  width: 260px;
+  min-height: calc(100vh - 70px);
+  background: #13151a;
+  border-right: 1px solid #232731;
+  color: #e5e7eb;
+}
+
+.admin-sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  color: #9ca3af;
+  text-decoration: none;
+  font-weight: 500;
+  transition: var(--transition-fast);
+  border-left: 3px solid transparent;
+}
+
+.admin-sidebar-link:hover {
+  color: #fff;
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.admin-sidebar-link.active {
+  color: var(--primary-gold);
+  background-color: rgba(200, 157, 86, 0.1);
+  border-left-color: var(--primary-gold);
+}
+
+.admin-card {
+  background: #ffffff;
+  border: 1px solid #e7ded4;
+  border-radius: 10px;
+  padding: 22px;
+  box-shadow: var(--shadow-sm);
+}
+
+.admin-stat-card {
+  border-radius: 10px;
+  padding: 20px;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Modals and Overlays */
+.modal-content {
+  border-radius: 12px;
+  border: 1px solid rgba(200, 157, 86, 0.3);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #f1ede6;
+}
+::-webkit-scrollbar-thumb {
+  background: #cdbeaf;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary-gold);
+}
+
+/* Responsive Utilities */
+@media (max-width: 991.98px) {
+  .admin-sidebar {
+    width: 100%;
+    min-height: auto;
+    border-right: none;
+    border-bottom: 1px solid #232731;
+  }
+}
