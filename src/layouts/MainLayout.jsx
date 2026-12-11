@@ -5,7 +5,7 @@ import Footer from '../components/Footer';
 
 export default function MainLayout() {
   return (
-    <div className="d-flex flex-column min-vh-100 bg-warm-cream">
+    <div className="d-flex flex-column min-vh-100 bg-alabaster">
       <Navbar />
       <main className="flex-grow-1">
         <Outlet />

@@ -1,125 +1,131 @@
-import React, { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { FaUtensils, FaArrowRight, FaSearch } from 'react-icons/fa';
+import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { FaUtensils, FaSearch } from 'react-icons/fa';
 import { useRestaurant } from '../context/RestaurantContext';
 import FoodCard from '../components/FoodCard';
+import SafeImage from '../components/SafeImage';
 
 export default function Categories() {
-  const { categories, foods } = useRestaurant();
-  const [searchParams] = useSearchParams();
+  const { categories, foods, getCategoryItemCount } = useRestaurant();
+  const [searchParams, setSearchParams] = useSearchParams();
   const initialSelected = searchParams.get('select') || 'all';
 
   const [selectedCategory, setSelectedCategory] = useState(initialSelected);
   const [searchTerm, setSearchTerm] = useState('');
 
-  // Calculate live item count for each category
-  const getCategoryCount = (slug) => {
-    if (slug === 'veg-food') {
-      return foods.filter(f => f.isVeg).length;
+  useEffect(() => {
+    const param = searchParams.get('select');
+    if (param) setSelectedCategory(param);
+  }, [searchParams]);
+
+  const handleSelectCategory = (slug) => {
+    setSelectedCategory(slug);
+    if (slug === 'all') {
+      setSearchParams({});
+    } else {
+      setSearchParams({ select: slug });
     }
-    if (slug === 'non-veg-food') {
-      return foods.filter(f => !f.isVeg).length;
-    }
-    return foods.filter(f => f.category === slug || f.subCategory === slug).length;
   };
 
-  // Filter foods by selected category
-  const filteredFoods = foods.filter(food => {
-    const matchesCategory = selectedCategory === 'all'
-      ? true
-      : selectedCategory === 'veg-food'
-        ? food.isVeg
-        : selectedCategory === 'non-veg-food'
-          ? !food.isVeg
-          : food.category === selectedCategory || food.subCategory === selectedCategory;
+  const filteredFoods = foods.filter((food) => {
+    const matchesCategory =
+      selectedCategory === 'all'
+        ? true
+        : selectedCategory === 'veg-food'
+          ? food.isVeg
+          : selectedCategory === 'non-veg-food'
+            ? !food.isVeg
+            : food.category === selectedCategory || food.subCategory === selectedCategory;
 
-    const matchesSearch = searchTerm.trim() === ''
-      ? true
-      : food.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        food.description.toLowerCase().includes(searchTerm.toLowerCase());
+    const query = searchTerm.trim().toLowerCase();
+    const matchesSearch =
+      query === '' ||
+      food.name.toLowerCase().includes(query) ||
+      food.description.toLowerCase().includes(query);
 
     return matchesCategory && matchesSearch;
   });
 
-  const activeCategoryObj = categories.find(c => c.slug === selectedCategory);
+  const activeCategoryObj = categories.find((c) => c.slug === selectedCategory);
 
   return (
     <div className="py-5">
       <div className="container">
-        {/* Header */}
-        <div className="text-center max-w-2xl mx-auto mb-5">
-          <span className="text-gold fw-semibold text-uppercase small tracking-wider">Culinary Kingdoms</span>
-          <h1 className="display-5 fw-bold serif-font mt-1">Food Cuisines & Categories</h1>
-          <p className="text-muted">Explore our curated gastronomy collections from traditional slow-cooked dum biriyanis to artisanal stone-oven pizzas.</p>
+        <div className="text-center mx-auto mb-5" style={{ maxWidth: '640px' }}>
+          <span className="es-eyebrow mb-2">Culinary Kingdoms</span>
+          <h1 className="display-5 fw-bold editorial-serif mt-1">All 13 Kitchen Cuisines</h1>
+          <p className="text-stone">
+            Select any cuisine below to browse authentic copper-handi specialties, wood-fired pies,
+            or artisanal coolers.
+          </p>
         </div>
 
-        {/* Categories Grid (Top Navigation Cards) */}
+        {/* Categories Tile Grid */}
         <div className="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-6 g-3 mb-5">
-          {/* "All" button card */}
           <div className="col">
-            <div
-              onClick={() => setSelectedCategory('all')}
-              className={`category-card cursor-pointer ${selectedCategory === 'all' ? 'border-warning shadow bg-light' : ''}`}
-              style={{ cursor: 'pointer' }}
+            <button
+              type="button"
+              onClick={() => handleSelectCategory('all')}
+              className={`es-category-tile w-100 ${selectedCategory === 'all' ? 'selected' : ''}`}
             >
-              <div 
-                className="category-img-box d-flex align-items-center justify-content-center bg-dark text-gold"
-                style={{ fontSize: '1.8rem' }}
-              >
-                <FaUtensils />
+              <div className="es-category-thumb d-flex align-items-center justify-content-center bg-obsidian text-saffron">
+                <FaUtensils size={24} />
               </div>
-              <h6 className="fw-bold mb-1 serif-font">All Cuisines</h6>
-              <small className="text-muted">{foods.length} Dishes</small>
-            </div>
+              <h6 className="editorial-serif fw-bold mb-1 fs-5">All Cuisines</h6>
+              <small className="text-stone">{foods.length} Dishes</small>
+            </button>
           </div>
 
           {categories.map((cat) => {
-            const count = getCategoryCount(cat.slug);
+            const count = getCategoryItemCount(cat.slug);
             const isSelected = selectedCategory === cat.slug;
             return (
               <div key={cat.id} className="col">
-                <div
-                  onClick={() => setSelectedCategory(cat.slug)}
-                  className={`category-card cursor-pointer ${isSelected ? 'border-warning shadow bg-light' : ''}`}
-                  style={{ cursor: 'pointer' }}
+                <button
+                  type="button"
+                  onClick={() => handleSelectCategory(cat.slug)}
+                  className={`es-category-tile w-100 ${isSelected ? 'selected' : ''}`}
                 >
-                  <div className="category-img-box">
-                    <img src={cat.image} alt={cat.name} className="category-img" loading="lazy" />
+                  <div className="es-category-thumb">
+                    <SafeImage src={cat.image} alt={cat.name} />
                   </div>
-                  <h6 className="fw-bold mb-1 serif-font text-truncate w-100">{cat.name}</h6>
-                  <small className="text-muted">{count} Dishes</small>
-                </div>
+                  <h6 className="editorial-serif fw-bold mb-1 fs-5 text-truncate w-100">
+                    {cat.name}
+                  </h6>
+                  <small className="text-stone">{count} Dishes</small>
+                </button>
               </div>
             );
           })}
         </div>
 
-        {/* Selected Category Header & Search */}
-        <div className="bg-white p-4 rounded-4 shadow-sm border mb-4">
+        {/* Active Category Banner & Filter */}
+        <div className="es-card p-4 mb-4">
           <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
             <div>
-              <div className="d-flex align-items-center gap-2">
-                <h3 className="serif-font fw-bold m-0 text-capitalize">
-                  {selectedCategory === 'all' ? 'All Curated Delicacies' : activeCategoryObj?.name || selectedCategory.replace('-', ' ')}
-                </h3>
-                <span className="badge bg-gold text-dark fw-bold">
-                  {filteredFoods.length} Items Available
+              <div className="d-flex flex-wrap align-items-center gap-2">
+                <h2 className="editorial-serif fw-bold m-0 text-capitalize">
+                  {selectedCategory === 'all'
+                    ? 'Complete Culinary Collection'
+                    : activeCategoryObj?.name || selectedCategory.replace('-', ' ')}
+                </h2>
+                <span className="badge bg-brass-soft fw-bold">
+                  {filteredFoods.length} Available
                 </span>
               </div>
               {activeCategoryObj && (
-                <p className="text-muted small m-0 mt-1">{activeCategoryObj.description}</p>
+                <p className="text-stone small m-0 mt-1">{activeCategoryObj.description}</p>
               )}
             </div>
 
-            {/* Quick search inside category */}
-            <div className="input-group" style={{ maxWidth: '300px' }}>
-              <span className="input-group-text bg-light border-end-0">
-                <FaSearch className="text-muted" />
+            <div className="input-group" style={{ maxWidth: '310px' }}>
+              <span className="input-group-text bg-alabaster border-end-0 border-es">
+                <FaSearch className="text-stone" />
               </span>
               <input
                 type="text"
-                className="form-control bg-light border-start-0"
-                placeholder="Search in this category..."
+                className="form-control bg-alabaster border-start-0 border-es"
+                placeholder="Filter dishes in this cuisine..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -127,18 +133,25 @@ export default function Categories() {
           </div>
         </div>
 
-        {/* Category Food List */}
+        {/* Dishes Grid */}
         {filteredFoods.length === 0 ? (
-          <div className="text-center py-5 bg-white rounded-4 shadow-sm border">
-            <h5 className="serif-font fw-bold text-muted">No dishes found in this category</h5>
-            <p className="text-muted small">Try searching another dish or reset to view all items.</p>
-            <button onClick={() => { setSelectedCategory('all'); setSearchTerm(''); }} className="btn btn-sm btn-royal mt-2">
-              Show All Foods
+          <div className="es-card text-center py-5 p-4">
+            <h4 className="editorial-serif fw-bold text-stone">No dishes matched this filter</h4>
+            <p className="text-stone small">Try another search term or view all cuisines.</p>
+            <button
+              type="button"
+              onClick={() => {
+                handleSelectCategory('all');
+                setSearchTerm('');
+              }}
+              className="btn btn-sm btn-ember mt-2"
+            >
+              Show All Dishes
             </button>
           </div>
         ) : (
           <div className="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-            {filteredFoods.map(food => (
+            {filteredFoods.map((food) => (
               <div key={food.id} className="col">
                 <FoodCard food={food} />
               </div>

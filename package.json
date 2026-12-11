@@ -1,8 +1,9 @@
 {
-  "name": "virundhu-house-royal-feast",
+  "name": "ember-and-saffron-culinary",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
+  "description": "Ember & Saffron – Artisanal Gastronomy & Curated Online Culinary Platform",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

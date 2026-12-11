@@ -1,106 +1,93 @@
 export const initialCategories = [
   {
-    id: "biriyani",
-    name: "Biriyani",
-    slug: "biriyani",
-    description: "Royal fragrant dum biriyanis slow-cooked in traditional clay & copper handis with authentic spices.",
-    image: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=500&auto=format&fit=crop&q=80",
-    itemCount: 8
+    id: 'biriyani',
+    name: 'Biriyani',
+    slug: 'biriyani',
+    description: 'Slow-steamed copper handi biriyanis layered with saffron milk, crisp shallots, and aged grains.',
+    image: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=600&auto=format&fit=crop&q=80'
   },
   {
-    id: "south-indian",
-    name: "South Indian",
-    slug: "south-indian",
-    description: "Authentic Chettinad, Madurai, and Kerala classics prepared with freshly ground podis and spices.",
-    image: "https://images.unsplash.com/photo-1610192244261-3f33de3f55e4?w=500&auto=format&fit=crop&q=80",
-    itemCount: 7
+    id: 'south-indian',
+    name: 'South Indian',
+    slug: 'south-indian',
+    description: 'Stone-ground Chettinad spice blends, fermented A2 ghee dosas, and Madurai heritage plates.',
+    image: 'https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=600&auto=format&fit=crop&q=80'
   },
   {
-    id: "north-indian",
-    name: "North Indian",
-    slug: "north-indian",
-    description: "Rich Mughlai and Punjabi curries with buttery tandoori naan and creamy gravies.",
-    image: "https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=500&auto=format&fit=crop&q=80",
-    itemCount: 6
+    id: 'north-indian',
+    name: 'North Indian',
+    slug: 'north-indian',
+    description: 'Charcoal tandoor curries, overnight-simmered dals, and velvet-smooth tomato cashew gravies.',
+    image: 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=600&auto=format&fit=crop&q=80'
   },
   {
-    id: "starters",
-    name: "Starters",
-    slug: "starters",
-    description: "Crispy, sizzling appetizers, skewers, and kebabs infused with artisanal marinades.",
-    image: "https://images.unsplash.com/photo-1599488615731-7e5c2823ff28?w=500&auto=format&fit=crop&q=80",
-    itemCount: 6
+    id: 'starters',
+    name: 'Starters',
+    slug: 'starters',
+    description: 'Smoked skewers, crisp coastal roasts, and open-fire appetizers glazed in herb marinades.',
+    image: 'https://images.unsplash.com/photo-1599488615731-7e5c2823ff28?w=600&auto=format&fit=crop&q=80'
   },
   {
-    id: "chinese",
-    name: "Chinese",
-    slug: "chinese",
-    description: "Wok-tossed noodles, Manchurian delights, and spicy Sichuan creations with vibrant sauces.",
-    image: "https://images.unsplash.com/photo-1585032226651-759b368d7246?w=500&auto=format&fit=crop&q=80",
-    itemCount: 5
+    id: 'chinese',
+    name: 'Chinese',
+    slug: 'chinese',
+    description: 'Blistering iron-wok noodles, crisp Manchurian medallions, and bold Sichuan chili glazes.',
+    image: 'https://images.unsplash.com/photo-1585032226651-759b368d7246?w=600&auto=format&fit=crop&q=80'
   },
   {
-    id: "fried-rice",
-    name: "Fried Rice",
-    slug: "fried-rice",
-    description: "Aromatic jasmine and basmati fried rice tossed over high flame with fresh greens and sauces.",
-    image: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=500&auto=format&fit=crop&q=80",
-    itemCount: 4
+    id: 'fried-rice',
+    name: 'Fried Rice',
+    slug: 'fried-rice',
+    description: 'High-flame tossed jasmine and basmati bowls finished with toasted sesame oil and scallions.',
+    image: 'https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=600&auto=format&fit=crop&q=80'
   },
   {
-    id: "pizza",
-    name: "Pizza",
-    slug: "pizza",
-    description: "Wood-fired artisanal pizzas with slow-fermented crusts and melted Italian mozzarella.",
-    image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500&auto=format&fit=crop&q=80",
-    itemCount: 5
+    id: 'pizza',
+    name: 'Pizza',
+    slug: 'pizza',
+    description: '48-hour fermented sourdough pies fired over oak embers with creamy Fior di Latte.',
+    image: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600&auto=format&fit=crop&q=80'
   },
   {
-    id: "burgers",
-    name: "Burgers",
-    slug: "burgers",
-    description: "Gourmet brioche burgers stacked with juicy grilled patties, cheddar cheese, and house secret sauce.",
-    image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&auto=format&fit=crop&q=80",
-    itemCount: 4
+    id: 'burgers',
+    name: 'Burgers',
+    slug: 'burgers',
+    description: 'Double-seared smash patties stacked on warm milk brioche with aged cheddar and house aioli.',
+    image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600&auto=format&fit=crop&q=80'
   },
   {
-    id: "sandwiches",
-    name: "Sandwiches",
-    slug: "sandwiches",
-    description: "Freshly toasted sourdough and multi-grain clubs layered with crisp greens and savory fillings.",
-    image: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=500&auto=format&fit=crop&q=80",
-    itemCount: 4
+    id: 'sandwiches',
+    name: 'Sandwiches',
+    slug: 'sandwiches',
+    description: 'Grilled sourdough paninis and triple-layered club stacks crafted for crisp afternoon dining.',
+    image: 'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=600&auto=format&fit=crop&q=80'
   },
   {
-    id: "veg-food",
-    name: "Veg Food",
-    slug: "veg-food",
-    description: "100% vegetarian culinary masterpieces crafted with farm-fresh produce and paneer.",
-    image: "https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=500&auto=format&fit=crop&q=80",
-    itemCount: 10
+    id: 'veg-food',
+    name: 'Veg Food',
+    slug: 'veg-food',
+    description: 'Plant-forward culinary creations featuring artisanal paneer, heirloom lentils, and fresh herbs.',
+    image: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=600&auto=format&fit=crop&q=80'
   },
   {
-    id: "non-veg-food",
-    name: "Non-Veg Food",
-    slug: "non-veg-food",
-    description: "Succulent cuts of chicken, mutton, prawns, and fish prepared in regal heritage recipes.",
-    image: "https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?w=500&auto=format&fit=crop&q=80",
-    itemCount: 12
+    id: 'non-veg-food',
+    name: 'Non-Veg Food',
+    slug: 'non-veg-food',
+    description: 'Slow-braised lamb, smoked free-range poultry, and fresh coastal seafood masterworks.',
+    image: 'https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?w=600&auto=format&fit=crop&q=80'
   },
   {
-    id: "desserts",
-    name: "Desserts",
-    slug: "desserts",
-    description: "Royal Indian mithais, gulab jamuns, decadent chocolate lava cakes, and gourmet ice creams.",
-    image: "https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=500&auto=format&fit=crop&q=80",
-    itemCount: 5
+    id: 'desserts',
+    name: 'Desserts',
+    slug: 'desserts',
+    description: 'Warm saffron-kissed Indian sweets, dark cocoa molten tarts, and small-batch gelatos.',
+    image: 'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=600&auto=format&fit=crop&q=80'
   },
   {
-    id: "beverages",
-    name: "Beverages",
-    slug: "beverages",
-    description: "Refreshing mocktails, traditional Madurai jigarthanda, lassis, and fresh cold-pressed fruit elixirs.",
-    image: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=500&auto=format&fit=crop&q=80",
-    itemCount: 5
+    id: 'beverages',
+    name: 'Beverages',
+    slug: 'beverages',
+    description: 'Cold-pressed fruit elixirs, heritage Madurai Jigarthanda, and velvety orchard lassis.',
+    image: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=600&auto=format&fit=crop&q=80'
   }
 ];

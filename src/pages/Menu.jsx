@@ -1,132 +1,151 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { 
-  FaSearch, 
-  FaFilter, 
-  FaTimes, 
-  FaSortAmountDown, 
-  FaStar, 
-  FaUndo 
+import {
+  FaSearch,
+  FaFilter,
+  FaTimes,
+  FaSortAmountDown,
+  FaStar,
+  FaUndo,
+  FaFire
 } from 'react-icons/fa';
 import { useRestaurant } from '../context/RestaurantContext';
 import FoodCard from '../components/FoodCard';
 import VegBadge from '../components/VegBadge';
 
 export default function Menu() {
-  const { foods, categories } = useRestaurant();
+  const { foods, categories, getCategoryItemCount } = useRestaurant();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // URL query params
-  const categoryParam = searchParams.get('category') || 'all';
-  const dietParam = searchParams.get('diet') || 'all';
-  const filterParam = searchParams.get('filter') || 'all';
-
-  // Local filter states
-  const [selectedCategory, setSelectedCategory] = useState(categoryParam);
-  const [dietFilter, setDietFilter] = useState(dietParam); // 'all', 'veg', 'non-veg'
+  const [selectedCategory, setSelectedCategory] = useState(searchParams.get('category') || 'all');
+  const [dietFilter, setDietFilter] = useState(searchParams.get('diet') || 'all');
+  const [collectionFilter, setCollectionFilter] = useState(searchParams.get('filter') || 'all');
+  const [spiceFilter, setSpiceFilter] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
-  const [sortBy, setSortBy] = useState('popularity'); // 'popularity', 'price-asc', 'price-desc', 'rating', 'newest'
-  const [maxPrice, setMaxPrice] = useState(800);
+  const [sortBy, setSortBy] = useState('popularity');
+  const [maxPrice, setMaxPrice] = useState(900);
   const [minRating, setMinRating] = useState(0);
-  const [bestsellerOnly, setBestsellerOnly] = useState(filterParam === 'bestseller');
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
-  // Sync state if URL query params change
-  React.useEffect(() => {
-    if (searchParams.get('category')) {
-      setSelectedCategory(searchParams.get('category'));
-    }
-    if (searchParams.get('filter') === 'bestseller') {
-      setBestsellerOnly(true);
-    }
+  // Correctly synchronize ALL query parameters on navigation
+  useEffect(() => {
+    setSelectedCategory(searchParams.get('category') || 'all');
+    setDietFilter(searchParams.get('diet') || 'all');
+    setCollectionFilter(searchParams.get('filter') || 'all');
   }, [searchParams]);
 
-  // Reset filters
   const handleResetFilters = () => {
     setSelectedCategory('all');
     setDietFilter('all');
+    setCollectionFilter('all');
+    setSpiceFilter('all');
     setSearchTerm('');
     setSortBy('popularity');
-    setMaxPrice(800);
+    setMaxPrice(900);
     setMinRating(0);
-    setBestsellerOnly(false);
     setSearchParams({});
   };
 
-  // Filtered and sorted foods
   const filteredFoods = useMemo(() => {
-    return foods.filter(food => {
-      // Category filter
-      if (selectedCategory !== 'all') {
-        if (selectedCategory === 'veg-food' && !food.isVeg) return false;
-        if (selectedCategory === 'non-veg-food' && food.isVeg) return false;
-        if (food.category !== selectedCategory && food.subCategory !== selectedCategory) return false;
-      }
+    return foods
+      .filter((food) => {
+        if (selectedCategory !== 'all') {
+          if (selectedCategory === 'veg-food' && !food.isVeg) return false;
+          if (selectedCategory === 'non-veg-food' && food.isVeg) return false;
+          if (
+            selectedCategory !== 'veg-food' &&
+            selectedCategory !== 'non-veg-food' &&
+            food.category !== selectedCategory &&
+            food.subCategory !== selectedCategory
+          ) {
+            return false;
+          }
+        }
 
-      // Diet filter (Veg / Non-veg)
-      if (dietFilter === 'veg' && !food.isVeg) return false;
-      if (dietFilter === 'non-veg' && food.isVeg) return false;
+        if (dietFilter === 'veg' && !food.isVeg) return false;
+        if (dietFilter === 'non-veg' && food.isVeg) return false;
 
-      // Price filter
-      if (food.price > maxPrice) return false;
+        if (collectionFilter === 'bestseller' && !food.isBestseller) return false;
+        if (collectionFilter === 'special' && !food.isSpecial) return false;
+        if (collectionFilter === 'chef' && !food.isChefChoice) return false;
 
-      // Rating filter
-      if (minRating > 0 && food.rating < minRating) return false;
+        if (spiceFilter !== 'all' && food.spiceLevel !== spiceFilter) return false;
 
-      // Bestseller filter
-      if (bestsellerOnly && !food.isBestseller) return false;
+        if (food.price > maxPrice) return false;
+        if (minRating > 0 && food.rating < minRating) return false;
 
-      // Search term
-      if (searchTerm.trim() !== '') {
-        const query = searchTerm.toLowerCase();
-        const matchesName = food.name.toLowerCase().includes(query);
-        const matchesDesc = food.description.toLowerCase().includes(query);
-        const matchesCategory = food.category.toLowerCase().includes(query);
-        const matchesIng = food.ingredients && food.ingredients.some(i => i.toLowerCase().includes(query));
-        if (!matchesName && !matchesDesc && !matchesCategory && !matchesIng) return false;
-      }
+        if (searchTerm.trim() !== '') {
+          const query = searchTerm.toLowerCase();
+          const matchesName = food.name.toLowerCase().includes(query);
+          const matchesDesc = food.description.toLowerCase().includes(query);
+          const matchesCategory = food.category.toLowerCase().includes(query);
+          const matchesIng =
+            food.ingredients && food.ingredients.some((i) => i.toLowerCase().includes(query));
+          if (!matchesName && !matchesDesc && !matchesCategory && !matchesIng) return false;
+        }
 
-      return true;
-    }).sort((a, b) => {
-      if (sortBy === 'price-asc') return a.price - b.price;
-      if (sortBy === 'price-desc') return b.price - a.price;
-      if (sortBy === 'rating') return b.rating - a.rating;
-      if (sortBy === 'newest') return b.id.localeCompare(a.id);
-      // default: popularity (reviewsCount * rating)
-      return (b.reviewsCount * b.rating) - (a.reviewsCount * a.rating);
-    });
-  }, [foods, selectedCategory, dietFilter, maxPrice, minRating, bestsellerOnly, searchTerm, sortBy]);
+        return true;
+      })
+      .sort((a, b) => {
+        if (sortBy === 'price-asc') return a.price - b.price;
+        if (sortBy === 'price-desc') return b.price - a.price;
+        if (sortBy === 'rating') return b.rating - a.rating;
+        if (sortBy === 'newest') return b.id.localeCompare(a.id);
+        return (b.reviewsCount + 1) * b.rating - (a.reviewsCount + 1) * a.rating;
+      });
+  }, [
+    foods,
+    selectedCategory,
+    dietFilter,
+    collectionFilter,
+    spiceFilter,
+    maxPrice,
+    minRating,
+    searchTerm,
+    sortBy
+  ]);
+
+  const hasActiveFilters =
+    selectedCategory !== 'all' ||
+    dietFilter !== 'all' ||
+    collectionFilter !== 'all' ||
+    spiceFilter !== 'all' ||
+    searchTerm !== '' ||
+    minRating > 0 ||
+    maxPrice < 900;
 
   return (
     <div className="py-5">
       <div className="container">
-        {/* Page Banner / Header */}
-        <div className="text-center max-w-2xl mx-auto mb-4">
-          <span className="text-gold fw-semibold text-uppercase small tracking-wider">The Grand Selection</span>
-          <h1 className="display-5 fw-bold serif-font mt-1">Royal Feast Food Menu</h1>
-          <p className="text-muted small">Handcrafted with regal recipes, premium meats, artisanal dairy, and fresh garden herbs.</p>
+        <div className="text-center mx-auto mb-4" style={{ maxWidth: '640px' }}>
+          <span className="es-eyebrow mb-1">Curated Kitchen Menu</span>
+          <h1 className="display-5 fw-bold editorial-serif mt-1">Ember &amp; Saffron Menu</h1>
+          <p className="text-stone small">
+            Filter by cuisine, spice intensity, dietary preference, or rating to build your ideal table.
+          </p>
         </div>
 
-        {/* Top Filter Bar (Search + Quick Diet Tabs + Sort) */}
-        <div className="bg-white p-3 rounded-4 shadow-sm border mb-4">
+        {/* Top Filter Control Bar */}
+        <div className="es-card p-3 mb-4">
           <div className="row g-3 align-items-center">
-            {/* Search Input */}
             <div className="col-lg-5 col-md-6">
               <div className="input-group">
-                <span className="input-group-text bg-light border-end-0">
-                  <FaSearch className="text-muted" />
+                <span className="input-group-text bg-alabaster border-end-0 border-es">
+                  <FaSearch className="text-stone" />
                 </span>
                 <input
                   type="text"
-                  className="form-control bg-light border-start-0"
-                  placeholder="Search by dish name, spice, or cuisine..."
+                  className="form-control bg-alabaster border-start-0 border-es"
+                  placeholder="Search dish, spice, or ingredient..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
                 {searchTerm && (
-                  <button 
-                    className="btn btn-light border-start-0 text-muted" 
+                  <button
+                    type="button"
+                    className="btn btn-light border-start-0 text-stone"
                     onClick={() => setSearchTerm('')}
+                    aria-label="Clear search"
                   >
                     <FaTimes />
                   </button>
@@ -134,15 +153,16 @@ export default function Menu() {
               </div>
             </div>
 
-            {/* Diet Filter Buttons */}
             <div className="col-lg-4 col-md-6 d-flex align-items-center gap-2">
               <button
+                type="button"
                 onClick={() => setDietFilter('all')}
-                className={`btn btn-sm flex-fill ${dietFilter === 'all' ? 'btn-dark' : 'btn-outline-secondary'}`}
+                className={`btn btn-sm flex-fill ${dietFilter === 'all' ? 'btn-obsidian' : 'btn-outline-secondary'}`}
               >
-                All Foods
+                All
               </button>
               <button
+                type="button"
                 onClick={() => setDietFilter('veg')}
                 className={`btn btn-sm flex-fill d-flex align-items-center justify-content-center gap-1 ${
                   dietFilter === 'veg' ? 'btn-success text-white' : 'btn-outline-success'
@@ -151,6 +171,7 @@ export default function Menu() {
                 <VegBadge isVeg={true} /> Pure Veg
               </button>
               <button
+                type="button"
                 onClick={() => setDietFilter('non-veg')}
                 className={`btn btn-sm flex-fill d-flex align-items-center justify-content-center gap-1 ${
                   dietFilter === 'non-veg' ? 'btn-danger text-white' : 'btn-outline-danger'
@@ -160,110 +181,164 @@ export default function Menu() {
               </button>
             </div>
 
-            {/* Sort & Mobile Filter Toggle */}
             <div className="col-lg-3 col-12 d-flex align-items-center justify-content-between justify-content-lg-end gap-2">
               <button
-                className="btn btn-outline-dark d-lg-none d-flex align-items-center gap-2"
+                type="button"
+                className="btn btn-outline-dark btn-sm d-lg-none d-flex align-items-center gap-2"
                 onClick={() => setMobileFilterOpen(!mobileFilterOpen)}
               >
                 <FaFilter /> Filters
               </button>
 
               <div className="d-flex align-items-center gap-2 flex-grow-1 flex-lg-grow-0">
-                <FaSortAmountDown className="text-muted d-none d-sm-block" />
+                <FaSortAmountDown className="text-stone d-none d-sm-block" />
                 <select
                   className="form-select form-select-sm"
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
-                  style={{ minWidth: '150px' }}
+                  style={{ minWidth: '165px' }}
                 >
                   <option value="popularity">Most Popular</option>
                   <option value="price-asc">Price: Low to High</option>
                   <option value="price-desc">Price: High to Low</option>
-                  <option value="rating">Top Rated (Stars)</option>
-                  <option value="newest">Newest Additions</option>
+                  <option value="rating">Top Rated</option>
+                  <option value="newest">Newest Creations</option>
                 </select>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Main Content Area: Sidebar Filters + Products Grid */}
         <div className="row g-4">
-          {/* Left Sidebar Filter (Desktop + Mobile Responsive) */}
-          <div className={`col-lg-3 ${mobileFilterOpen ? 'd-block' : 'd-none d-lg-block'}`}>
-            <div className="bg-white p-4 rounded-4 shadow-sm border sticky-top" style={{ top: '90px' }}>
-              <div className="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
-                <h5 className="serif-font fw-bold m-0 d-flex align-items-center gap-2">
-                  <FaFilter className="text-gold" /> Filter Menu
+          {/* Sidebar Filters */}
+          <aside className={`col-lg-3 ${mobileFilterOpen ? 'd-block' : 'd-none d-lg-block'}`}>
+            <div className="es-card p-4 sticky-top" style={{ top: '100px' }}>
+              <div className="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom border-es">
+                <h5 className="editorial-serif fw-bold m-0 d-flex align-items-center gap-2">
+                  <FaFilter className="text-terracotta" size={14} /> Refine Menu
                 </h5>
                 <button
+                  type="button"
                   onClick={handleResetFilters}
-                  className="btn btn-sm btn-link text-decoration-none text-muted p-0 small d-flex align-items-center gap-1"
+                  className="btn btn-sm btn-link text-decoration-none text-stone p-0 small d-flex align-items-center gap-1"
                 >
-                  <FaUndo size={11} /> Reset
+                  <FaUndo size={10} /> Reset
                 </button>
               </div>
 
-              {/* Category Filter */}
+              {/* Collection Filter */}
               <div className="mb-4">
-                <label className="fw-semibold text-dark small text-uppercase mb-2 d-block">
-                  Cuisines & Categories
+                <label className="fw-bold text-dark small text-uppercase mb-2 d-block">
+                  Curated Collections
                 </label>
-                <div className="d-flex flex-column gap-1" style={{ maxHeight: '220px', overflowY: 'auto' }}>
-                  <button
-                    onClick={() => setSelectedCategory('all')}
-                    className={`btn btn-sm text-start py-1 px-2 rounded-2 ${
-                      selectedCategory === 'all' ? 'bg-gold fw-bold text-dark' : 'text-muted'
-                    }`}
-                  >
-                    All Categories ({foods.length})
-                  </button>
-                  {categories.map(cat => (
+                <div className="d-flex flex-wrap gap-1">
+                  {[
+                    { id: 'all', label: 'Everything' },
+                    { id: 'bestseller', label: 'Signature' },
+                    { id: 'special', label: "Today's Special" },
+                    { id: 'chef', label: "Chef's Picks" }
+                  ].map((col) => (
                     <button
-                      key={cat.id}
-                      onClick={() => setSelectedCategory(cat.slug)}
-                      className={`btn btn-sm text-start py-1 px-2 rounded-2 ${
-                        selectedCategory === cat.slug ? 'bg-gold fw-bold text-dark' : 'text-muted'
+                      type="button"
+                      key={col.id}
+                      onClick={() => setCollectionFilter(col.id)}
+                      className={`btn btn-sm rounded-pill px-2 py-1 ${
+                        collectionFilter === col.id ? 'btn-ember' : 'btn-outline-secondary'
                       }`}
+                      style={{ fontSize: '0.75rem' }}
                     >
-                      {cat.name}
+                      {col.label}
                     </button>
                   ))}
                 </div>
               </div>
 
-              {/* Price Range Filter */}
+              {/* Cuisine Categories */}
+              <div className="mb-4">
+                <label className="fw-bold text-dark small text-uppercase mb-2 d-block">
+                  Cuisines
+                </label>
+                <div className="d-flex flex-column gap-1" style={{ maxHeight: '220px', overflowY: 'auto' }}>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCategory('all')}
+                    className={`btn btn-sm text-start py-1 px-2 rounded-2 ${
+                      selectedCategory === 'all' ? 'bg-terracotta-soft fw-bold' : 'text-stone'
+                    }`}
+                  >
+                    All Cuisines ({foods.length})
+                  </button>
+                  {categories.map((cat) => (
+                    <button
+                      type="button"
+                      key={cat.id}
+                      onClick={() => setSelectedCategory(cat.slug)}
+                      className={`btn btn-sm text-start py-1 px-2 rounded-2 d-flex justify-content-between ${
+                        selectedCategory === cat.slug ? 'bg-terracotta-soft fw-bold' : 'text-stone'
+                      }`}
+                    >
+                      <span>{cat.name}</span>
+                      <span className="small opacity-75">{getCategoryItemCount(cat.slug)}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Spice Intensity Filter */}
+              <div className="mb-4">
+                <label className="fw-bold text-dark small text-uppercase mb-2 d-block">
+                  <FaFire className="text-terracotta me-1" /> Spice Level
+                </label>
+                <div className="d-flex gap-1">
+                  {['all', 'Mild', 'Medium', 'Fiery'].map((lvl) => (
+                    <button
+                      type="button"
+                      key={lvl}
+                      onClick={() => setSpiceFilter(lvl)}
+                      className={`btn btn-sm flex-fill ${
+                        spiceFilter === lvl ? 'btn-obsidian' : 'btn-outline-secondary'
+                      }`}
+                      style={{ fontSize: '0.74rem' }}
+                    >
+                      {lvl === 'all' ? 'Any' : lvl}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Max Price Slider */}
               <div className="mb-4">
                 <div className="d-flex justify-content-between align-items-center mb-1">
-                  <label className="fw-semibold text-dark small text-uppercase">
-                    Max Price
-                  </label>
-                  <span className="fw-bold text-dark">₹{maxPrice}</span>
+                  <label className="fw-bold text-dark small text-uppercase">Max Price</label>
+                  <span className="fw-bold text-dark mono-code">₹{maxPrice}</span>
                 </div>
                 <input
                   type="range"
                   className="form-range"
-                  min="100"
-                  max="1000"
-                  step="20"
+                  min="150"
+                  max="900"
+                  step="50"
                   value={maxPrice}
                   onChange={(e) => setMaxPrice(Number(e.target.value))}
                 />
-                <div className="d-flex justify-content-between text-muted small">
-                  <span>₹100</span>
-                  <span>₹1000</span>
+                <div className="d-flex justify-content-between text-stone small mono-code">
+                  <span>₹150</span>
+                  <span>₹900</span>
                 </div>
               </div>
 
-              {/* Minimum Rating */}
-              <div className="mb-4">
-                <label className="fw-semibold text-dark small text-uppercase mb-2 d-block">
-                  Customer Rating
+              {/* Rating Filter */}
+              <div>
+                <label className="fw-bold text-dark small text-uppercase mb-2 d-block">
+                  Minimum Rating
                 </label>
                 <div className="d-flex flex-column gap-1">
-                  {[0, 4.5, 4.0, 3.5].map(rating => (
-                    <label key={rating} className="d-flex align-items-center gap-2 cursor-pointer small text-muted">
+                  {[0, 4.8, 4.5, 4.0].map((rating) => (
+                    <label
+                      key={rating}
+                      className="d-flex align-items-center gap-2 small text-stone"
+                      style={{ cursor: 'pointer' }}
+                    >
                       <input
                         type="radio"
                         name="minRating"
@@ -273,58 +348,47 @@ export default function Menu() {
                       {rating === 0 ? (
                         'All Ratings'
                       ) : (
-                        <span className="d-flex align-items-center gap-1">
-                          {rating} <FaStar className="text-warning" size={12} /> & Above
+                        <span className="d-inline-flex align-items-center gap-1">
+                          {rating} <FaStar className="text-brass" size={11} /> &amp; Above
                         </span>
                       )}
                     </label>
                   ))}
                 </div>
               </div>
-
-              {/* Bestseller Toggle */}
-              <div className="pt-2 border-top">
-                <div className="form-check form-switch">
-                  <input
-                    className="form-check-input cursor-pointer"
-                    type="checkbox"
-                    id="bestsellerSwitch"
-                    checked={bestsellerOnly}
-                    onChange={(e) => setBestsellerOnly(e.target.checked)}
-                  />
-                  <label className="form-check-label small fw-semibold cursor-pointer" htmlFor="bestsellerSwitch">
-                    Bestsellers Only
-                  </label>
-                </div>
-              </div>
             </div>
-          </div>
+          </aside>
 
-          {/* Right Product Grid */}
+          {/* Food Results Grid */}
           <div className="col-lg-9">
-            {/* Results count bar */}
-            <div className="d-flex align-items-center justify-content-between mb-3 text-muted small">
-              <span>Showing <strong>{filteredFoods.length}</strong> royal delicacies</span>
-              {(selectedCategory !== 'all' || dietFilter !== 'all' || searchTerm || bestsellerOnly || minRating > 0) && (
-                <button onClick={handleResetFilters} className="btn btn-sm btn-link p-0 text-decoration-none text-danger">
-                  Clear active filters
+            <div className="d-flex align-items-center justify-content-between mb-3 text-stone small">
+              <span>
+                Showing <strong>{filteredFoods.length}</strong> kitchen creations
+              </span>
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  className="btn btn-sm btn-link p-0 text-decoration-none text-terracotta fw-semibold"
+                >
+                  Clear all filters
                 </button>
               )}
             </div>
 
             {filteredFoods.length === 0 ? (
-              <div className="text-center py-5 bg-white rounded-4 shadow-sm border p-4">
-                <h4 className="serif-font fw-bold text-muted mb-2">No delicacies found</h4>
-                <p className="text-muted small mb-3">
-                  We could not find any dishes matching your current filter criteria.
+              <div className="es-card text-center py-5 p-4">
+                <h4 className="editorial-serif fw-bold text-stone mb-2">No matching plates</h4>
+                <p className="text-stone small mb-3">
+                  Try widening your price ceiling or resetting cuisine filters.
                 </p>
-                <button onClick={handleResetFilters} className="btn btn-royal btn-sm">
+                <button type="button" onClick={handleResetFilters} className="btn btn-ember btn-sm">
                   Reset All Filters
                 </button>
               </div>
             ) : (
               <div className="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
-                {filteredFoods.map(food => (
+                {filteredFoods.map((food) => (
                   <div key={food.id} className="col">
                     <FoodCard food={food} />
                   </div>

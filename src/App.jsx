@@ -1,11 +1,17 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate, Link } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
 
 // Providers
+import { ToastProvider } from './context/ToastContext';
 import { AuthProvider } from './context/AuthContext';
 import { RestaurantProvider } from './context/RestaurantContext';
 import { CartProvider } from './context/CartContext';
 import { WishlistProvider } from './context/WishlistContext';
+
+// Helpers & Global Components
+import ScrollToTop from './components/ScrollToTop';
+import ToastContainer from './components/ToastContainer';
+import ProtectedRoute from './components/ProtectedRoute';
 
 // Layouts
 import MainLayout from './layouts/MainLayout';
@@ -30,11 +36,12 @@ import ForgotPassword from './pages/ForgotPassword';
 import UserProfile from './pages/UserProfile';
 import UserDashboard from './pages/UserDashboard';
 
-// Admin Submodules
+// Admin Studio Modules
 import AdminDashboard from './admin/AdminDashboard';
 import AdminFoods from './admin/AdminFoods';
 import AdminCategories from './admin/AdminCategories';
 import AdminOrders from './admin/AdminOrders';
+import AdminReservations from './admin/AdminReservations';
 import AdminCustomers from './admin/AdminCustomers';
 import AdminCoupons from './admin/AdminCoupons';
 import AdminReviews from './admin/AdminReviews';
@@ -43,13 +50,13 @@ import AdminAnalytics from './admin/AdminAnalytics';
 function NotFoundPage() {
   return (
     <div className="container py-5 text-center my-5">
-      <h1 className="display-1 fw-bold serif-font text-gold">404</h1>
-      <h3 className="serif-font fw-bold mb-3">Royal Feast Delicacy Not Found</h3>
-      <p className="text-muted mb-4">
-        The chamber or delicacy you requested does not exist in our palace registry.
+      <h1 className="display-1 fw-bold editorial-serif text-terracotta">404</h1>
+      <h2 className="editorial-serif fw-bold mb-3">Page Not Found</h2>
+      <p className="text-stone mb-4">
+        The table or culinary page you requested is not in our current service directory.
       </p>
-      <Link to="/" className="btn btn-royal">
-        Return to Grand Banquet
+      <Link to="/" className="btn btn-ember">
+        Return to Ember &amp; Saffron
       </Link>
     </div>
   );
@@ -57,50 +64,71 @@ function NotFoundPage() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <RestaurantProvider>
-        <CartProvider>
-          <WishlistProvider>
-            <BrowserRouter>
-              <Routes>
-                {/* Customer Storefront Routes */}
-                <Route path="/" element={<MainLayout />}>
-                  <Route index element={<Home />} />
-                  <Route path="menu" element={<Menu />} />
-                  <Route path="categories" element={<Categories />} />
-                  <Route path="food/:id" element={<FoodDetails />} />
-                  <Route path="cart" element={<Cart />} />
-                  <Route path="checkout" element={<Checkout />} />
-                  <Route path="order-success/:orderId" element={<OrderSuccess />} />
-                  <Route path="track" element={<OrderTracking />} />
-                  <Route path="offers" element={<Offers />} />
-                  <Route path="about" element={<About />} />
-                  <Route path="contact" element={<Contact />} />
-                  <Route path="wishlist" element={<Wishlist />} />
-                  <Route path="login" element={<Login />} />
-                  <Route path="register" element={<Register />} />
-                  <Route path="forgot-password" element={<ForgotPassword />} />
-                  <Route path="profile" element={<UserProfile />} />
-                  <Route path="dashboard" element={<UserDashboard />} />
-                  <Route path="*" element={<NotFoundPage />} />
-                </Route>
+    <ToastProvider>
+      <AuthProvider>
+        <RestaurantProvider>
+          <CartProvider>
+            <WishlistProvider>
+              <BrowserRouter>
+                <ScrollToTop />
+                <Routes>
+                  {/* Customer Storefront Routes */}
+                  <Route path="/" element={<MainLayout />}>
+                    <Route index element={<Home />} />
+                    <Route path="menu" element={<Menu />} />
+                    <Route path="categories" element={<Categories />} />
+                    <Route path="food/:id" element={<FoodDetails />} />
+                    <Route path="cart" element={<Cart />} />
+                    <Route path="checkout" element={<Checkout />} />
+                    <Route path="order-success/:orderId" element={<OrderSuccess />} />
+                    <Route path="track" element={<OrderTracking />} />
+                    <Route path="offers" element={<Offers />} />
+                    <Route path="about" element={<About />} />
+                    <Route path="contact" element={<Contact />} />
+                    <Route path="wishlist" element={<Wishlist />} />
+                    <Route path="login" element={<Login />} />
+                    <Route path="register" element={<Register />} />
+                    <Route path="forgot-password" element={<ForgotPassword />} />
 
-                {/* Admin Portal Routes */}
-                <Route path="/admin" element={<AdminLayout />}>
-                  <Route index element={<AdminDashboard />} />
-                  <Route path="foods" element={<AdminFoods />} />
-                  <Route path="categories" element={<AdminCategories />} />
-                  <Route path="orders" element={<AdminOrders />} />
-                  <Route path="customers" element={<AdminCustomers />} />
-                  <Route path="coupons" element={<AdminCoupons />} />
-                  <Route path="reviews" element={<AdminReviews />} />
-                  <Route path="analytics" element={<AdminAnalytics />} />
-                </Route>
-              </Routes>
-            </BrowserRouter>
-          </WishlistProvider>
-        </CartProvider>
-      </RestaurantProvider>
-    </AuthProvider>
+                    {/* Protected Customer Routes */}
+                    <Route
+                      path="profile"
+                      element={
+                        <ProtectedRoute>
+                          <UserProfile />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="dashboard"
+                      element={
+                        <ProtectedRoute>
+                          <UserDashboard />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route path="*" element={<NotFoundPage />} />
+                  </Route>
+
+                  {/* Admin Studio Routes */}
+                  <Route path="/admin" element={<AdminLayout />}>
+                    <Route index element={<AdminDashboard />} />
+                    <Route path="foods" element={<AdminFoods />} />
+                    <Route path="categories" element={<AdminCategories />} />
+                    <Route path="orders" element={<AdminOrders />} />
+                    <Route path="reservations" element={<AdminReservations />} />
+                    <Route path="customers" element={<AdminCustomers />} />
+                    <Route path="coupons" element={<AdminCoupons />} />
+                    <Route path="reviews" element={<AdminReviews />} />
+                    <Route path="analytics" element={<AdminAnalytics />} />
+                  </Route>
+                </Routes>
+                <ToastContainer />
+              </BrowserRouter>
+            </WishlistProvider>
+          </CartProvider>
+        </RestaurantProvider>
+      </AuthProvider>
+    </ToastProvider>
   );
 }

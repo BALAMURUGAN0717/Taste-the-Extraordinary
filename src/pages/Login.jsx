@@ -1,14 +1,21 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { FaCrown, FaEye, FaEyeSlash, FaLock, FaEnvelope, FaSignInAlt, FaInfoCircle } from 'react-icons/fa';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { FaEye, FaEyeSlash, FaLock, FaEnvelope, FaSignInAlt, FaInfoCircle, FaFire } from 'react-icons/fa';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
+import { isValidEmail } from '../utils/validators';
+import SafeImage from '../components/SafeImage';
 
 export default function Login() {
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const location = useLocation();
+  const { login, loginAsDemoPatron } = useAuth();
+  const { showToast } = useToast();
 
-  const [email, setEmail] = useState('praveen@virundhuhouse.com');
-  const [password, setPassword] = useState('royalfeast123');
+  const redirectTo = location.state?.from?.pathname || '/dashboard';
+
+  const [email, setEmail] = useState('aarav.menon@embersaffron.in');
+  const [password, setPassword] = useState('feast2026');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -17,8 +24,8 @@ export default function Login() {
     e.preventDefault();
     setError('');
 
-    if (!email || !email.includes('@')) {
-      setError('Please provide a valid email address.');
+    if (!isValidEmail(email)) {
+      setError('Please enter a valid email address.');
       return;
     }
     if (!password) {
@@ -31,107 +38,134 @@ export default function Login() {
       const res = login(email, password);
       setLoading(false);
       if (res.success) {
-        navigate('/dashboard');
+        showToast({ title: 'Welcome Back', message: res.message, type: 'success' });
+        navigate(redirectTo, { replace: true });
       } else {
         setError(res.message);
       }
-    }, 600);
+    }, 350);
+  };
+
+  const handleQuickDemo = () => {
+    const res = loginAsDemoPatron();
+    if (res.success) {
+      showToast({ title: 'Demo Access Granted', message: res.message, type: 'success' });
+      navigate(redirectTo, { replace: true });
+    }
   };
 
   return (
     <div className="py-5">
-      <div className="container py-4">
-        <div className="max-w-md mx-auto bg-white p-4 p-md-5 rounded-4 shadow-sm border" style={{ maxWidth: '460px' }}>
-          {/* Header */}
-          <div className="text-center mb-4">
-            <div 
-              className="d-inline-flex p-3 rounded-circle bg-dark text-gold mb-3 border border-warning"
-              style={{ width: '56px', height: '56px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
+      <div className="container py-3">
+        <div className="row g-0 mx-auto es-card overflow-hidden" style={{ maxWidth: '920px' }}>
+          {/* Left Editorial Visual */}
+          <div className="col-lg-5 d-none d-lg-block position-relative bg-obsidian text-white">
+            <SafeImage
+              src="https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=800&auto=format&fit=crop&q=80"
+              alt="Ember & Saffron Dining"
+              className="w-100 h-100 object-fit-cover opacity-50"
+            />
+            <div
+              className="position-absolute inset-0 p-4 d-flex flex-column justify-content-between"
+              style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(23,20,18,0.92), rgba(23,20,18,0.35))' }}
             >
-              <FaCrown size={24} />
+              <span className="badge bg-brass-soft align-self-start">Patron Sanctuary</span>
+              <div>
+                <h3 className="editorial-serif fw-bold text-white mb-2">
+                  Return to Your Curated Table
+                </h3>
+                <p className="small text-white-50 m-0">
+                  Access saved delivery coordinates, live thermal dispatch tracking, and 1-click meal reorders.
+                </p>
+              </div>
             </div>
-            <h2 className="serif-font fw-bold mb-1">Patron Sign In</h2>
-            <p className="text-muted small">Sign in to track orders and redeem royal rewards.</p>
           </div>
 
-          {/* Quick Demo Info Pill */}
-          <div className="alert alert-light border small text-muted p-2 mb-4 d-flex align-items-center gap-2">
-            <FaInfoCircle className="text-gold" />
-            <span>Pre-filled with demo patron credentials. Click Sign In to test immediately!</span>
-          </div>
-
-          {error && (
-            <div className="alert alert-danger py-2 px-3 small mb-3">{error}</div>
-          )}
-
-          <form onSubmit={handleSubmit}>
-            <div className="mb-3">
-              <label className="form-label small fw-semibold">Email Address</label>
-              <div className="input-group">
-                <span className="input-group-text bg-light border-end-0">
-                  <FaEnvelope className="text-muted" />
-                </span>
-                <input
-                  type="email"
-                  className="form-control border-start-0"
-                  placeholder="name@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                />
-              </div>
+          {/* Right Form */}
+          <div className="col-lg-7 p-4 p-md-5 bg-white">
+            <div className="mb-4">
+              <span className="es-eyebrow mb-1">Member Access</span>
+              <h2 className="editorial-serif fw-bold mb-1">Sign In to Ember &amp; Saffron</h2>
+              <p className="text-stone small m-0">
+                Demo account credentials are pre-filled for instant verification.
+              </p>
             </div>
 
-            <div className="mb-3">
-              <div className="d-flex justify-content-between align-items-center mb-1">
-                <label className="form-label small fw-semibold m-0">Password</label>
-                <Link to="/forgot-password" className="small text-gold text-decoration-none">
-                  Forgot Password?
-                </Link>
+            <div className="alert bg-alabaster border border-es small text-stone p-2 px-3 mb-4 d-flex align-items-center justify-content-between gap-2">
+              <div className="d-flex align-items-center gap-2">
+                <FaInfoCircle className="text-terracotta flex-shrink-0" />
+                <span>Demo Patron (LocalStorage Auth)</span>
               </div>
-              <div className="input-group">
-                <span className="input-group-text bg-light border-end-0">
-                  <FaLock className="text-muted" />
-                </span>
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  className="form-control border-start-0 border-end-0"
-                  placeholder="Enter your password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
-                <button
-                  type="button"
-                  className="btn btn-light border-start-0 text-muted"
-                  onClick={() => setShowPassword(!showPassword)}
-                >
-                  {showPassword ? <FaEyeSlash /> : <FaEye />}
-                </button>
-              </div>
+              <button type="button" onClick={handleQuickDemo} className="btn btn-sm btn-obsidian py-1 px-2">
+                <FaFire className="text-saffron me-1" size={11} /> Quick Sign In
+              </button>
             </div>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="btn btn-royal w-100 py-3 mt-3 d-flex align-items-center justify-content-center gap-2"
-            >
-              {loading ? (
-                <span>Authenticating...</span>
-              ) : (
-                <>
-                  <FaSignInAlt />
-                  <span>Sign In to Royal Feast</span>
-                </>
-              )}
-            </button>
-          </form>
+            {error && <div className="alert alert-danger py-2 px-3 small mb-3">{error}</div>}
 
-          <div className="text-center mt-4 pt-3 border-top small text-muted">
-            New to Royal Feast?{' '}
-            <Link to="/register" className="text-gold fw-bold text-decoration-none">
-              Create an Account
-            </Link>
+            <form onSubmit={handleSubmit} noValidate>
+              <div className="mb-3">
+                <label className="form-label small fw-semibold">Email Address</label>
+                <div className="input-group">
+                  <span className="input-group-text bg-alabaster border-end-0 border-es">
+                    <FaEnvelope className="text-stone" />
+                  </span>
+                  <input
+                    type="email"
+                    className="form-control border-start-0 border-es"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="mb-4">
+                <div className="d-flex justify-content-between align-items-center mb-1">
+                  <label className="form-label small fw-semibold m-0">Password</label>
+                  <Link to="/forgot-password" className="small text-terracotta text-decoration-none fw-semibold">
+                    Forgot Password?
+                  </Link>
+                </div>
+                <div className="input-group">
+                  <span className="input-group-text bg-alabaster border-end-0 border-es">
+                    <FaLock className="text-stone" />
+                  </span>
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    className="form-control border-start-0 border-end-0 border-es"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                  />
+                  <button
+                    type="button"
+                    className="btn btn-light border border-start-0 border-es text-stone"
+                    onClick={() => setShowPassword(!showPassword)}
+                    aria-label="Toggle password visibility"
+                  >
+                    {showPassword ? <FaEyeSlash /> : <FaEye />}
+                  </button>
+                </div>
+              </div>
+
+              <button type="submit" disabled={loading} className="btn btn-ember w-100 py-3">
+                {loading ? (
+                  'Signing In...'
+                ) : (
+                  <>
+                    <FaSignInAlt /> Sign In
+                  </>
+                )}
+              </button>
+            </form>
+
+            <div className="text-center mt-4 pt-3 border-top border-es small text-stone">
+              New to Ember &amp; Saffron?{' '}
+              <Link to="/register" className="text-terracotta fw-bold text-decoration-none">
+                Create an Account
+              </Link>
+            </div>
           </div>
         </div>
       </div>

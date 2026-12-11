@@ -1,46 +1,63 @@
 import React, { useState } from 'react';
-import { 
-  FaPlus, 
-  FaEdit, 
-  FaTrash, 
-  FaSearch, 
-  FaTimes, 
-  FaSave, 
-  FaUtensils, 
-  FaCheck, 
-  FaFire 
-} from 'react-icons/fa';
+import { FaPlus, FaEdit, FaTrash, FaSearch, FaSave, FaUtensils } from 'react-icons/fa';
 import { useRestaurant } from '../context/RestaurantContext';
+import { useToast } from '../context/ToastContext';
 import VegBadge from '../components/VegBadge';
 import RatingStars from '../components/RatingStars';
+import SafeImage from '../components/SafeImage';
+import ConfirmModal from '../components/ConfirmModal';
+
+const PRESET_IMAGES = [
+  {
+    label: 'Biriyani Handi',
+    url: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=800&auto=format&fit=crop&q=80'
+  },
+  {
+    label: 'Masala Dosa',
+    url: 'https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=800&auto=format&fit=crop&q=80'
+  },
+  {
+    label: 'Tandoor Platter',
+    url: 'https://images.unsplash.com/photo-1599488615731-7e5c2823ff28?w=800&auto=format&fit=crop&q=80'
+  },
+  {
+    label: 'Sourdough Pizza',
+    url: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=800&auto=format&fit=crop&q=80'
+  },
+  {
+    label: 'Dessert Tart',
+    url: 'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=800&auto=format&fit=crop&q=80'
+  }
+];
 
 export default function AdminFoods() {
   const { foods, categories, addFood, updateFood, deleteFood } = useRestaurant();
+  const { showToast } = useToast();
 
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [dietFilter, setDietFilter] = useState('all');
 
-  // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingFood, setEditingFood] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
-  // Form State
   const [formData, setFormData] = useState({
     name: '',
     category: 'biriyani',
-    subCategory: 'non-veg-food',
     price: 350,
     originalPrice: 420,
     isVeg: false,
     isBestseller: false,
     isSpecial: false,
     isChefChoice: false,
+    spiceLevel: 'Medium',
     prepTime: '20-25 mins',
     calories: '550 kcal',
-    image: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=800&auto=format&fit=crop&q=80',
+    serves: '1-2 Guests',
+    image: PRESET_IMAGES[0].url,
     description: '',
-    ingredientsStr: 'Fresh Spices, Pure Ghee, Aged Rice'
+    ingredientsStr: 'Fresh Spices, A2 Cultured Ghee, Aged Grains'
   });
 
   const [formError, setFormError] = useState('');
@@ -50,18 +67,19 @@ export default function AdminFoods() {
     setFormData({
       name: '',
       category: 'biriyani',
-      subCategory: 'non-veg-food',
       price: 350,
       originalPrice: 420,
       isVeg: false,
       isBestseller: false,
       isSpecial: false,
       isChefChoice: false,
+      spiceLevel: 'Medium',
       prepTime: '20-25 mins',
       calories: '550 kcal',
-      image: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=800&auto=format&fit=crop&q=80',
-      description: 'Slow-cooked in royal brass handi with stone-ground Chettinad spices.',
-      ingredientsStr: 'Fresh Spices, Pure Ghee, Aged Basmati Rice'
+      serves: '1-2 Guests',
+      image: PRESET_IMAGES[0].url,
+      description: 'Slow-cooked in copper handis with whole roasted spices.',
+      ingredientsStr: 'Fresh Spices, A2 Cultured Ghee, Aged Basmati Rice'
     });
     setFormError('');
     setIsModalOpen(true);
@@ -72,15 +90,16 @@ export default function AdminFoods() {
     setFormData({
       name: food.name,
       category: food.category,
-      subCategory: food.subCategory || (food.isVeg ? 'veg-food' : 'non-veg-food'),
       price: food.price,
       originalPrice: food.originalPrice || food.price,
       isVeg: food.isVeg,
-      isBestseller: !!food.isBestseller,
-      isSpecial: !!food.isSpecial,
-      isChefChoice: !!food.isChefChoice,
+      isBestseller: Boolean(food.isBestseller),
+      isSpecial: Boolean(food.isSpecial),
+      isChefChoice: Boolean(food.isChefChoice),
+      spiceLevel: food.spiceLevel || 'Medium',
       prepTime: food.prepTime || '20-25 mins',
       calories: food.calories || '500 kcal',
+      serves: food.serves || '1-2 Guests',
       image: food.image,
       description: food.description,
       ingredientsStr: food.ingredients ? food.ingredients.join(', ') : ''
@@ -91,7 +110,7 @@ export default function AdminFoods() {
 
   const handleFormChange = (e) => {
     const { name, value, type, checked } = e.target;
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
       [name]: type === 'checkbox' ? checked : value
     }));
@@ -100,16 +119,17 @@ export default function AdminFoods() {
   const handleSaveFood = (e) => {
     e.preventDefault();
     if (!formData.name.trim() || !formData.price || !formData.image.trim()) {
-      setFormError('Please fill in dish name, price, and image URL.');
+      setFormError('Please provide a dish name, price, and image URL.');
       return;
     }
 
     const ingredients = formData.ingredientsStr
-      ? formData.ingredientsStr.split(',').map(i => i.trim()).filter(Boolean)
+      ? formData.ingredientsStr.split(',').map((i) => i.trim()).filter(Boolean)
       : [];
 
     const payload = {
       ...formData,
+      name: formData.name.trim(),
       price: Number(formData.price),
       originalPrice: Number(formData.originalPrice || formData.price),
       ingredients
@@ -117,24 +137,19 @@ export default function AdminFoods() {
 
     if (editingFood) {
       updateFood(editingFood.id, payload);
+      showToast({ title: 'Dish Updated', message: payload.name, type: 'success' });
     } else {
       addFood(payload);
+      showToast({ title: 'Dish Added', message: `${payload.name} published to menu.`, type: 'success' });
     }
-
     setIsModalOpen(false);
   };
 
-  const handleDelete = (id, name) => {
-    if (window.confirm(`Are you sure you want to remove "${name}" from the menu?`)) {
-      deleteFood(id);
-    }
-  };
-
-  // Filter foods
-  const filteredFoods = foods.filter(food => {
+  const filteredFoods = foods.filter((food) => {
     const matchesCategory = selectedCategory === 'all' || food.category === selectedCategory;
     const matchesDiet = dietFilter === 'all' || (dietFilter === 'veg' ? food.isVeg : !food.isVeg);
-    const matchesSearch = searchTerm.trim() === '' || 
+    const matchesSearch =
+      searchTerm.trim() === '' ||
       food.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       food.category.toLowerCase().includes(searchTerm.toLowerCase());
     return matchesCategory && matchesDiet && matchesSearch;
@@ -142,29 +157,28 @@ export default function AdminFoods() {
 
   return (
     <div>
-      {/* Header */}
       <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
         <div>
-          <h2 className="serif-font fw-bold m-0 text-dark">Culinary Food Management</h2>
-          <p className="text-muted small m-0 mt-1">Add, update prices, discounts, and culinary statuses of all menu items.</p>
+          <span className="es-eyebrow mb-1">Menu Catalog</span>
+          <h2 className="editorial-serif fw-bold m-0 text-dark">Dishes Management</h2>
         </div>
-        <button onClick={openAddModal} className="btn btn-royal mt-3 mt-md-0 d-flex align-items-center gap-2">
-          <FaPlus /> Add New Royal Dish
+        <button type="button" onClick={openAddModal} className="btn btn-ember mt-3 mt-md-0">
+          <FaPlus /> Add New Dish
         </button>
       </div>
 
-      {/* Filter and Search Bar */}
-      <div className="admin-card p-3 mb-4">
+      {/* Filters */}
+      <div className="es-admin-panel p-3 mb-4">
         <div className="row g-3 align-items-center">
           <div className="col-md-5">
             <div className="input-group">
-              <span className="input-group-text bg-light border-end-0">
-                <FaSearch className="text-muted" />
+              <span className="input-group-text bg-alabaster border-end-0 border-es">
+                <FaSearch className="text-stone" />
               </span>
               <input
                 type="text"
-                className="form-control bg-light border-start-0"
-                placeholder="Search food by title or category..."
+                className="form-control bg-alabaster border-start-0 border-es"
+                placeholder="Search dishes..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -178,8 +192,10 @@ export default function AdminFoods() {
               onChange={(e) => setSelectedCategory(e.target.value)}
             >
               <option value="all">All Categories ({foods.length})</option>
-              {categories.map(c => (
-                <option key={c.id} value={c.slug}>{c.name}</option>
+              {categories.map((c) => (
+                <option key={c.id} value={c.slug}>
+                  {c.name}
+                </option>
               ))}
             </select>
           </div>
@@ -191,100 +207,96 @@ export default function AdminFoods() {
               onChange={(e) => setDietFilter(e.target.value)}
             >
               <option value="all">All Diet Types</option>
-              <option value="veg">Vegetarian</option>
+              <option value="veg">Pure Vegetarian</option>
               <option value="non-veg">Non-Vegetarian</option>
             </select>
           </div>
         </div>
       </div>
 
-      {/* Foods Table */}
-      <div className="admin-card">
+      {/* Table */}
+      <div className="es-admin-panel p-0 overflow-hidden">
         <div className="table-responsive">
           <table className="table align-middle table-hover mb-0">
-            <thead className="table-light small text-uppercase text-muted">
+            <thead className="bg-linen small text-uppercase text-stone">
               <tr>
-                <th style={{ minWidth: '220px' }}>Dish Details</th>
+                <th className="ps-4" style={{ minWidth: '230px' }}>Dish</th>
                 <th>Category</th>
-                <th>Diet</th>
+                <th>Diet &amp; Spice</th>
                 <th>Price</th>
                 <th>Discount</th>
                 <th>Rating</th>
-                <th>Badges</th>
-                <th className="text-end">Actions</th>
+                <th>Highlights</th>
+                <th className="text-end pe-4">Actions</th>
               </tr>
             </thead>
             <tbody>
-              {filteredFoods.map(food => (
+              {filteredFoods.map((food) => (
                 <tr key={food.id}>
-                  <td>
+                  <td className="ps-4">
                     <div className="d-flex align-items-center gap-3">
-                      <img
+                      <SafeImage
                         src={food.image}
                         alt={food.name}
-                        className="rounded-3 object-fit-cover shadow-sm"
+                        className="rounded-3 object-fit-cover"
                         style={{ width: '48px', height: '48px' }}
                       />
                       <div>
                         <strong className="text-dark small d-block">{food.name}</strong>
-                        <small className="text-muted text-truncate d-block" style={{ maxWidth: '200px' }}>
-                          {food.prepTime} • {food.calories || '500 kcal'}
+                        <small className="text-stone text-truncate d-block" style={{ maxWidth: '200px' }}>
+                          {food.prepTime} · {food.calories || '500 kcal'}
                         </small>
                       </div>
                     </div>
                   </td>
-
                   <td>
-                    <span className="badge bg-light text-secondary border text-capitalize">
+                    <span className="badge bg-linen text-stone text-capitalize">
                       {food.category.replace('-', ' ')}
                     </span>
                   </td>
-
                   <td>
                     <VegBadge isVeg={food.isVeg} showText={true} />
+                    <small className="text-stone d-block">{food.spiceLevel || 'Medium'}</small>
                   </td>
-
                   <td>
-                    <strong className="text-dark">₹{food.price}</strong>
+                    <strong className="text-dark mono-code">₹{food.price}</strong>
                     {food.originalPrice > food.price && (
-                      <small className="text-muted text-decoration-line-through d-block">
+                      <small className="text-stone text-decoration-line-through d-block mono-code">
                         ₹{food.originalPrice}
                       </small>
                     )}
                   </td>
-
                   <td>
                     {food.discountPercent > 0 ? (
-                      <span className="badge bg-danger">{food.discountPercent}% OFF</span>
+                      <span className="es-badge-discount">{food.discountPercent}% OFF</span>
                     ) : (
-                      <span className="text-muted small">—</span>
+                      <span className="text-stone small">—</span>
                     )}
                   </td>
-
                   <td>
                     <RatingStars rating={food.rating} reviewCount={food.reviewsCount} size={11} />
                   </td>
-
                   <td>
                     <div className="d-flex flex-wrap gap-1">
-                      {food.isBestseller && <span className="badge-bestseller">Bestseller</span>}
-                      {food.isSpecial && <span className="badge bg-info-subtle text-info border">Special</span>}
+                      {food.isBestseller && <span className="es-badge-signature">Signature</span>}
+                      {food.isSpecial && <span className="badge bg-brass-soft">Special</span>}
                     </div>
                   </td>
-
-                  <td className="text-end">
+                  <td className="text-end pe-4">
                     <div className="btn-group btn-group-sm">
                       <button
+                        type="button"
                         onClick={() => openEditModal(food)}
                         className="btn btn-outline-secondary"
-                        title="Edit dish"
+                        aria-label={`Edit ${food.name}`}
                       >
                         <FaEdit />
                       </button>
                       <button
-                        onClick={() => handleDelete(food.id, food.name)}
+                        type="button"
+                        onClick={() => setDeleteTarget(food)}
                         className="btn btn-outline-danger"
-                        title="Delete dish"
+                        aria-label={`Delete ${food.name}`}
                       >
                         <FaTrash />
                       </button>
@@ -297,19 +309,20 @@ export default function AdminFoods() {
         </div>
       </div>
 
-      {/* Add / Edit Modal */}
+      {/* Add/Edit Modal */}
       {isModalOpen && (
-        <div 
-          className="modal fade show d-block" 
-          tabIndex="-1" 
-          style={{ backgroundColor: 'rgba(17, 18, 21, 0.75)', backdropFilter: 'blur(4px)', zIndex: 1060 }}
+        <div
+          className="modal fade show d-block"
+          tabIndex="-1"
+          onClick={() => setIsModalOpen(false)}
+          style={{ backgroundColor: 'rgba(23, 20, 18, 0.72)', backdropFilter: 'blur(4px)', zIndex: 1060 }}
         >
-          <div className="modal-dialog modal-dialog-centered modal-lg">
-            <div className="modal-content border-0 shadow-lg">
-              <div className="modal-header bg-charcoal text-white px-4 py-3">
-                <h5 className="modal-title serif-font fw-bold m-0 d-flex align-items-center gap-2">
-                  <FaUtensils className="text-gold" />
-                  {editingFood ? `Edit "${editingFood.name}"` : 'Add New Royal Dish'}
+          <div className="modal-dialog modal-dialog-centered modal-lg" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+              <div className="modal-header bg-obsidian text-white px-4 py-3">
+                <h5 className="modal-title editorial-serif fw-bold m-0 d-flex align-items-center gap-2">
+                  <FaUtensils className="text-saffron" />
+                  {editingFood ? `Edit "${editingFood.name}"` : 'Add New Dish'}
                 </h5>
                 <button
                   type="button"
@@ -320,9 +333,7 @@ export default function AdminFoods() {
 
               <form onSubmit={handleSaveFood}>
                 <div className="modal-body p-4">
-                  {formError && (
-                    <div className="alert alert-danger py-2 px-3 small mb-3">{formError}</div>
-                  )}
+                  {formError && <div className="alert alert-danger py-2 px-3 small mb-3">{formError}</div>}
 
                   <div className="row g-3">
                     <div className="col-md-8">
@@ -333,72 +344,95 @@ export default function AdminFoods() {
                         className="form-control"
                         value={formData.name}
                         onChange={handleFormChange}
-                        placeholder="e.g. Malabar Prawns Roast"
                         required
                       />
                     </div>
-
                     <div className="col-md-4">
-                      <label className="form-label small fw-semibold">Category *</label>
+                      <label className="form-label small fw-semibold">Cuisine *</label>
                       <select
                         name="category"
                         className="form-select"
                         value={formData.category}
                         onChange={handleFormChange}
                       >
-                        {categories.map(c => (
-                          <option key={c.id} value={c.slug}>{c.name}</option>
-                        ))}
+                        {categories
+                          .filter((c) => c.slug !== 'veg-food' && c.slug !== 'non-veg-food')
+                          .map((c) => (
+                            <option key={c.id} value={c.slug}>
+                              {c.name}
+                            </option>
+                          ))}
                       </select>
                     </div>
 
-                    <div className="col-md-6">
-                      <label className="form-label small fw-semibold">Discounted Price (₹) *</label>
+                    <div className="col-md-4">
+                      <label className="form-label small fw-semibold">Selling Price (₹) *</label>
                       <input
                         type="number"
                         name="price"
-                        className="form-control"
+                        className="form-control mono-code"
                         value={formData.price}
                         onChange={handleFormChange}
                         min="1"
                         required
                       />
                     </div>
-
-                    <div className="col-md-6">
+                    <div className="col-md-4">
                       <label className="form-label small fw-semibold">Original Price (₹)</label>
                       <input
                         type="number"
                         name="originalPrice"
-                        className="form-control"
+                        className="form-control mono-code"
                         value={formData.originalPrice}
                         onChange={handleFormChange}
                         min="1"
                       />
                     </div>
+                    <div className="col-md-4">
+                      <label className="form-label small fw-semibold">Spice Calibration</label>
+                      <select
+                        name="spiceLevel"
+                        className="form-select"
+                        value={formData.spiceLevel}
+                        onChange={handleFormChange}
+                      >
+                        <option value="Mild">Mild</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Fiery">Fiery</option>
+                      </select>
+                    </div>
 
                     <div className="col-12">
-                      <label className="form-label small fw-semibold">Image URL *</label>
+                      <label className="form-label small fw-semibold">Photo URL * (or select quick preset)</label>
                       <input
                         type="url"
                         name="image"
-                        className="form-control"
+                        className="form-control mb-2"
                         value={formData.image}
                         onChange={handleFormChange}
-                        placeholder="https://images.unsplash.com/..."
                         required
                       />
-                      {formData.image && (
-                        <div className="mt-2 p-2 bg-light rounded border d-flex align-items-center gap-2">
-                          <img
-                            src={formData.image}
-                            alt="Preview"
-                            style={{ width: '48px', height: '48px', objectFit: 'cover', borderRadius: '4px' }}
-                            onError={(e) => { e.target.src = 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=800&auto=format&fit=crop&q=80'; }}
-                          />
-                          <small className="text-muted">Live Image Preview</small>
-                        </div>
-                      )}
+                      <div className="d-flex flex-wrap gap-1 mb-2">
+                        {PRESET_IMAGES.map((preset) => (
+                          <button
+                            type="button"
+                            key={preset.label}
+                            onClick={() => setFormData((p) => ({ ...p, image: preset.url }))}
+                            className="btn btn-sm btn-outline-secondary py-0 px-2"
+                            style={{ fontSize: '0.72rem' }}
+                          >
+                            {preset.label}
+                          </button>
+                        ))}
+                      </div>
+                      <div className="p-2 bg-alabaster rounded border border-es d-flex align-items-center gap-2">
+                        <SafeImage
+                          src={formData.image}
+                          alt="Preview"
+                          style={{ width: '44px', height: '44px', objectFit: 'cover', borderRadius: '6px' }}
+                        />
+                        <small className="text-stone">Live photograph preview</small>
+                      </div>
                     </div>
 
                     <div className="col-12">
@@ -409,96 +443,89 @@ export default function AdminFoods() {
                         className="form-control"
                         value={formData.description}
                         onChange={handleFormChange}
-                        placeholder="Describe culinary preparation, flavor profile..."
-                      ></textarea>
+                      />
                     </div>
 
                     <div className="col-md-6">
-                      <label className="form-label small fw-semibold">Preparation Time</label>
+                      <label className="form-label small fw-semibold">Prep Window</label>
                       <input
                         type="text"
                         name="prepTime"
                         className="form-control"
                         value={formData.prepTime}
                         onChange={handleFormChange}
-                        placeholder="e.g. 20-25 mins"
                       />
                     </div>
-
                     <div className="col-md-6">
-                      <label className="form-label small fw-semibold">Key Ingredients (comma separated)</label>
+                      <label className="form-label small fw-semibold">Ingredients (comma separated)</label>
                       <input
                         type="text"
                         name="ingredientsStr"
                         className="form-control"
                         value={formData.ingredientsStr}
                         onChange={handleFormChange}
-                        placeholder="e.g. Prawns, Curry Leaves, Ghee"
                       />
                     </div>
 
-                    <div className="col-12 pt-2 border-top">
+                    <div className="col-12 pt-2 border-top border-es">
                       <div className="row g-2">
-                        <div className="col-sm-6 col-md-3">
+                        <div className="col-sm-3">
                           <div className="form-check">
                             <input
                               className="form-check-input"
                               type="checkbox"
                               name="isVeg"
-                              id="isVegCheck"
+                              id="adminVeg"
                               checked={formData.isVeg}
                               onChange={handleFormChange}
                             />
-                            <label className="form-check-label small fw-semibold" htmlFor="isVegCheck">
-                              Pure Vegetarian
+                            <label className="form-check-label small fw-semibold" htmlFor="adminVeg">
+                              Pure Veg
                             </label>
                           </div>
                         </div>
-
-                        <div className="col-sm-6 col-md-3">
+                        <div className="col-sm-3">
                           <div className="form-check">
                             <input
                               className="form-check-input"
                               type="checkbox"
                               name="isBestseller"
-                              id="isBestsellerCheck"
+                              id="adminBest"
                               checked={formData.isBestseller}
                               onChange={handleFormChange}
                             />
-                            <label className="form-check-label small fw-semibold" htmlFor="isBestsellerCheck">
-                              Mark Bestseller
+                            <label className="form-check-label small fw-semibold" htmlFor="adminBest">
+                              Signature
                             </label>
                           </div>
                         </div>
-
-                        <div className="col-sm-6 col-md-3">
+                        <div className="col-sm-3">
                           <div className="form-check">
                             <input
                               className="form-check-input"
                               type="checkbox"
                               name="isSpecial"
-                              id="isSpecialCheck"
+                              id="adminSpec"
                               checked={formData.isSpecial}
                               onChange={handleFormChange}
                             />
-                            <label className="form-check-label small fw-semibold" htmlFor="isSpecialCheck">
+                            <label className="form-check-label small fw-semibold" htmlFor="adminSpec">
                               Today's Special
                             </label>
                           </div>
                         </div>
-
-                        <div className="col-sm-6 col-md-3">
+                        <div className="col-sm-3">
                           <div className="form-check">
                             <input
                               className="form-check-input"
                               type="checkbox"
                               name="isChefChoice"
-                              id="isChefChoiceCheck"
+                              id="adminChef"
                               checked={formData.isChefChoice}
                               onChange={handleFormChange}
                             />
-                            <label className="form-check-label small fw-semibold" htmlFor="isChefChoiceCheck">
-                              Chef's Choice
+                            <label className="form-check-label small fw-semibold" htmlFor="adminChef">
+                              Chef Pick
                             </label>
                           </div>
                         </div>
@@ -507,16 +534,12 @@ export default function AdminFoods() {
                   </div>
                 </div>
 
-                <div className="modal-footer bg-light px-4 py-3">
-                  <button
-                    type="button"
-                    className="btn btn-outline-secondary"
-                    onClick={() => setIsModalOpen(false)}
-                  >
+                <div className="modal-footer bg-alabaster px-4 py-3">
+                  <button type="button" className="btn btn-outline-secondary" onClick={() => setIsModalOpen(false)}>
                     Cancel
                   </button>
-                  <button type="submit" className="btn btn-royal d-flex align-items-center gap-2">
-                    <FaSave /> {editingFood ? 'Save Dish Updates' : 'Add Dish to Menu'}
+                  <button type="submit" className="btn btn-ember">
+                    <FaSave /> {editingFood ? 'Update Dish' : 'Publish Dish'}
                   </button>
                 </div>
               </form>
@@ -524,6 +547,19 @@ export default function AdminFoods() {
           </div>
         </div>
       )}
+
+      <ConfirmModal
+        isOpen={Boolean(deleteTarget)}
+        title="Remove Dish?"
+        message={`Are you sure you want to remove "${deleteTarget?.name}" from the menu?`}
+        confirmLabel="Delete Dish"
+        onConfirm={() => {
+          deleteFood(deleteTarget.id);
+          showToast({ title: 'Removed Dish', message: deleteTarget.name, type: 'info' });
+          setDeleteTarget(null);
+        }}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div>
   );
 }
